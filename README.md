@@ -4,6 +4,13 @@
 
 > 这个仓库适合作为个人博客、作品集、学习笔记、技术写作主页或简历入口的基础模板。
 
+## 效果预览
+
+<div align="center">
+  <img src="./src/assets/index-preview-light.jpg" alt="首页浅色模式预览" width="49%">
+  <img src="./src/assets/index-preview.jpg" alt="首页深色模式预览" width="49%">
+</div>
+
 ## 功能特性
 
 - **双语站点**：中文与英文路由，首页、作品集、博客、关于、简历、联系、订阅、法律页面均有双语结构。
@@ -362,4 +369,6 @@ docs: update deployment guide
 
 ## License
 
-当前项目尚未附带许可证文件。上传到 GitHub 前可以按你的发布意愿添加 `LICENSE`，例如 MIT、Apache-2.0 或保留所有权利。
+本项目使用 **MIT License with Commons Clause**，详见 [LICENSE](./LICENSE)。
+
+参考：[Commons Clause](https://commonsclause.com/) 与 [Open Source Definition](https://opensource.org/osd)。

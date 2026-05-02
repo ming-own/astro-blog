@@ -1,0 +1,29 @@
+---
+import { site, type Lang } from "../../site.config";
+
+interface Props {
+  title: string;
+  lang?: Lang;
+}
+
+const { title, lang = "zh" } = Astro.props;
+const currentUrl = new URL(Astro.url.pathname, site.url).toString();
+const label =
+  lang === "en"
+    ? {
+        title: "Copyright",
+        text: "Original article. Please keep the original link when sharing or reposting.",
+        link: "Canonical link",
+      }
+    : {
+        title: "版权声明",
+        text: "本文为原创内容，分享或转载时请保留原文链接。",
+        link: "原文链接",
+      };
+---
+
+<aside class="post-copyright">
+  <strong>{label.title}</strong>
+  <p>{title} · Copyright © {new Date().getFullYear()} {site.name}. {label.text}</p>
+  <a href={currentUrl}>{label.link}</a>
+</aside>

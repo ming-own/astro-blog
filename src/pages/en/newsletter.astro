@@ -1,0 +1,48 @@
+---
+import InputField from "../../components/ui/form/InputField.astro";
+import ResponseMessage from "../../components/ui/form/ResponseMessage.astro";
+import HoneypotField from "../../components/ui/form/HoneypotField.astro";
+import Button from "../../components/ui/button/Button.astro";
+import Layout from "../../layouts/Layout.astro";
+import { formConfig } from "../../site.config";
+
+const form = formConfig.newsletter;
+const formNotice = form.isConfigured
+  ? "Subscriptions submit to the service configured in PUBLIC_NEWSLETTER_FORM_ENDPOINT."
+  : "The subscription endpoint is not enabled yet. Set PUBLIC_NEWSLETTER_FORM_ENDPOINT to activate this form.";
+---
+
+<Layout
+  title="Newsletter"
+  description="Subscribe to future posts, project reviews, and learning notes."
+  active="blog"
+  lang="en"
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Newsletter</p>
+        <h1>Newsletter</h1>
+        <p>The template is ready for a static newsletter form with endpoint configuration and spam-trap fields.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <form
+        class="newsletter-page-form"
+        action={form.isConfigured ? form.endpoint : Astro.url.pathname}
+        method={form.method}
+        enctype={form.enctype}
+        accept-charset="UTF-8"
+      >
+        <input type="hidden" name="form-name" value="newsletter" />
+        <input type="hidden" name="language" value="en" />
+        <input type="hidden" name="source" value={Astro.url.pathname} />
+        <HoneypotField />
+        <InputField label="Email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+        <ResponseMessage type={form.isConfigured ? "success" : "info"}>{formNotice}</ResponseMessage>
+        <Button type="submit" variant="dark" disabled={!form.isConfigured}>Subscribe</Button>
+      </form>
+    </section>
+  </main>
+</Layout>

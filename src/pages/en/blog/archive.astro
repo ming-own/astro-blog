@@ -1,0 +1,53 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../../layouts/Layout.astro";
+import { createAlternatePaths, getBlogHref, groupBlogEntriesByYear } from "../../../utils/content";
+import { formatDate } from "../../../utils/formatDate";
+
+const lang = "en";
+const posts = await getCollection("blog", ({ data }) => !data.draft && data.lang === lang);
+const groups = groupBlogEntriesByYear(posts);
+const alternatePaths = createAlternatePaths({
+  zh: "/blog/archive",
+  en: "/en/blog/archive",
+});
+---
+
+<Layout
+  title="Archive"
+  description="Browse all published posts by year."
+  active="blog"
+  lang={lang}
+  alternatePaths={alternatePaths}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Archive</p>
+        <h1>Archive</h1>
+        <p>Posts are organized by publication date so the learning path is easy to revisit.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="archive-list">
+        {
+          groups.map((group) => (
+            <section class="archive-year">
+              <h2>{group.year}</h2>
+              <ol>
+                {group.entries.map((post) => (
+                  <li>
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+                    <a href={getBlogHref(post, lang)}>{post.data.title}</a>
+                    <span>{post.data.category}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</Layout>

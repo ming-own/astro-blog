@@ -1,0 +1,27 @@
+---
+import { socialIcons, type SocialIconName } from "../../assets/socialIcons";
+
+interface SocialLink {
+  label: string;
+  href: string;
+  icon: SocialIconName;
+}
+
+interface Props {
+  links: SocialLink[];
+  compact?: boolean;
+}
+
+const { links, compact = false } = Astro.props;
+---
+
+<div class:list={["social-link-list", { "social-link-list--compact": compact }]}>
+  {
+    links.map((link) => (
+      <a class="social-link" href={link.href} aria-label={link.label}>
+        <span set:html={socialIcons[link.icon]} />
+        {!compact && <span>{link.label}</span>}
+      </a>
+    ))
+  }
+</div>

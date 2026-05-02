@@ -1,0 +1,108 @@
+---
+import type { Lang } from "../../site.config";
+
+interface Props {
+  lang?: Lang;
+  allowCodeCopy?: boolean;
+}
+
+const { lang = "zh", allowCodeCopy = true } = Astro.props;
+const labels = {
+  anchor: lang === "en" ? "Link to section" : "复制标题链接",
+  copy: lang === "en" ? "Copy code" : "复制代码",
+  copied: lang === "en" ? "Copied" : "已复制",
+  copyFailed: lang === "en" ? "Copy failed" : "复制失败",
+};
+---
+
+<script define:vars={{ labels, allowCodeCopy }}>
+  const article = document.querySelector(".article-body");
+
+  const copyText = async (text) => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-999px";
+    document.body.append(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    textarea.remove();
+  };
+
+  article?.querySelectorAll("h2[id], h3[id], h4[id]").forEach((heading) => {
+    if (heading.querySelector(".article-heading-anchor")) return;
+
+    const anchor = document.createElement("a");
+    anchor.className = "article-heading-anchor";
+    anchor.href = `#${heading.id}`;
+    anchor.setAttribute("aria-label", `${labels.anchor}: ${heading.textContent?.trim() ?? ""}`);
+    anchor.setAttribute("title", labels.anchor);
+    heading.append(anchor);
+  });
+
+  article?.querySelectorAll("table").forEach((table) => {
+    if (table.parentElement?.classList.contains("table-scroll")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-scroll";
+    table.before(wrapper);
+    wrapper.append(table);
+  });
+
+  article?.querySelectorAll("pre").forEach((pre) => {
+    if (pre.parentElement?.classList.contains("code-block")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block";
+    pre.before(wrapper);
+    wrapper.append(pre);
+
+    const code = pre.querySelector("code");
+    const languageClass = Array.from(code?.classList ?? []).find((name) => name.startsWith("language-"));
+    const language = pre.dataset.language ?? languageClass?.replace("language-", "");
+
+    if (language) {
+      const badge = document.createElement("span");
+      badge.className = "code-language";
+      badge.textContent = language;
+      wrapper.append(badge);
+    }
+
+    if (!allowCodeCopy) return;
+
+    const button = document.createElement("button");
+    button.className = "code-copy-button";
+    button.type = "button";
+    button.setAttribute("aria-label", labels.copy);
+    button.setAttribute("title", labels.copy);
+    button.innerHTML = '<span class="code-copy-icon" aria-hidden="true"></span>';
+    wrapper.append(button);
+
+    button.addEventListener("click", async () => {
+      const text = code?.textContent ?? pre.textContent ?? "";
+
+      try {
+        await copyText(text.trimEnd());
+        button.dataset.state = "copied";
+        button.setAttribute("aria-label", labels.copied);
+        button.setAttribute("title", labels.copied);
+      } catch {
+        button.dataset.state = "failed";
+        button.setAttribute("aria-label", labels.copyFailed);
+        button.setAttribute("title", labels.copyFailed);
+      }
+
+      window.setTimeout(() => {
+        delete button.dataset.state;
+        button.setAttribute("aria-label", labels.copy);
+        button.setAttribute("title", labels.copy);
+      }, 1600);
+    });
+  });
+</script>

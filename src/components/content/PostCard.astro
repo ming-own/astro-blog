@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from "astro:content";
+import OptimizedImage from "../ui/OptimizedImage.astro";
+import { formatDate } from "../../utils/formatDate";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+const href = post.data.lang === "en" ? `/en/blog/${post.data.path}` : `/blog/${post.data.path}`;
+---
+
+<article class="post-card" id={post.id}>
+  <a class="card-media" href={href} aria-label={post.data.title}>
+    <OptimizedImage
+      src={post.data.image.src}
+      alt={post.data.image.alt}
+      width={1600}
+      height={900}
+      loading="lazy"
+      fetchpriority="low"
+      sizes="(min-width: 980px) 340px, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+      widths={[320, 480, 640, 800, 1024, 1280]}
+    />
+  </a>
+  <div class="post-meta">
+    <span>{formatDate(post.data.pubDate, post.data.lang)}</span>
+    <span>{post.data.category}</span>
+    <span>{post.data.readingTime}</span>
+  </div>
+  <h2 class="card-title">
+    <a href={href}>{post.data.title}</a>
+  </h2>
+  <p>{post.data.description}</p>
+  <div class="tag-row">
+    {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+  </div>
+</article>

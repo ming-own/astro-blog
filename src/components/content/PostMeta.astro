@@ -1,0 +1,15 @@
+---
+interface Props {
+  items: Array<string | Date>;
+}
+
+const { items } = Astro.props;
+---
+
+<div class="post-meta">
+  {
+    items.map((item) => (
+      <span>{item instanceof Date ? item.toLocaleDateString() : item}</span>
+    ))
+  }
+</div>

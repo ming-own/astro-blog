@@ -1,0 +1,35 @@
+---
+import PostNavigationLink from "./PostNavigationLink.astro";
+
+interface NavItem {
+  href: string;
+  title: string;
+}
+
+interface Props {
+  previous?: NavItem;
+  next?: NavItem;
+  previousLabel?: string;
+  nextLabel?: string;
+}
+
+const {
+  previous,
+  next,
+  previousLabel = "上一篇",
+  nextLabel = "下一篇",
+} = Astro.props;
+---
+
+{
+  (previous || next) && (
+    <nav class="post-navigation" aria-label="Post navigation">
+      {previous ? (
+        <PostNavigationLink direction="previous" href={previous.href} label={previousLabel} title={previous.title} />
+      ) : (
+        <span></span>
+      )}
+      {next && <PostNavigationLink direction="next" href={next.href} label={nextLabel} title={next.title} />}
+    </nav>
+  )
+}

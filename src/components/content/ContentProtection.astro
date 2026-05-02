@@ -1,0 +1,30 @@
+---
+interface Props {
+  selector?: string;
+}
+
+const { selector = ".article-body[data-content-protected='true']" } = Astro.props;
+---
+
+<script define:vars={{ selector }}>
+  const protectedContent = document.querySelector(selector);
+
+  if (protectedContent) {
+    const block = (event) => {
+      event.preventDefault();
+    };
+
+    ["copy", "cut", "paste", "contextmenu", "dragstart", "selectstart"].forEach((eventName) => {
+      protectedContent.addEventListener(eventName, block);
+    });
+
+    protectedContent.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      const isProtectedShortcut = (event.ctrlKey || event.metaKey) && ["a", "c", "x", "v"].includes(key);
+
+      if (isProtectedShortcut) {
+        event.preventDefault();
+      }
+    });
+  }
+</script>

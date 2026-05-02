@@ -1,0 +1,25 @@
+---
+import ToCHeading from "./ToCHeading.astro";
+import { generateToc, type MarkdownHeading } from "../../../utils/toc";
+
+interface Props {
+  headings?: MarkdownHeading[];
+  label?: string;
+}
+
+const { headings = [], label = "目录" } = Astro.props;
+const toc = generateToc(headings);
+---
+
+{
+  toc.length > 0 && (
+    <aside class="toc-panel" aria-label={label}>
+      <h2>{label}</h2>
+      <ol>
+        {toc.map((heading) => (
+          <ToCHeading heading={heading} />
+        ))}
+      </ol>
+    </aside>
+  )
+}

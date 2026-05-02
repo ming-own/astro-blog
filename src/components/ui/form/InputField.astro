@@ -1,0 +1,26 @@
+---
+import { controlClass, fieldClass } from "./styles";
+
+interface Props {
+  label: string;
+  name: string;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+  autocomplete?: string;
+}
+
+const { label, name, type = "text", placeholder, required = false, autocomplete } = Astro.props;
+---
+
+<label class={fieldClass}>
+  <span>{label}</span>
+  <input
+    class={controlClass}
+    name={name}
+    type={type}
+    placeholder={placeholder}
+    required={required}
+    autocomplete={autocomplete}
+  />
+</label>

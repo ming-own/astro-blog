@@ -1,0 +1,65 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProjectCard from "../components/content/ProjectCard.astro";
+import { getCollection } from "astro:content";
+import { locales, projectCategories } from "../site.config";
+
+const lang = "zh";
+const t = locales[lang];
+const projects = (await getCollection("projects", ({ data }) => data.lang === lang)).sort(
+  (a, b) => (a.data.featured ?? 99) - (b.data.featured ?? 99),
+);
+---
+
+<Layout
+  title="作品"
+  description={t.projects.description}
+  active="projects"
+  lang={lang}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">{t.projects.kicker}</p>
+        <h1>{t.projects.title}</h1>
+        <p>{t.projects.description}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <nav class="category-nav" aria-label="作品分类">
+        {
+          projectCategories[lang].map((category) => (
+            <a href={`#${category.key}`}>{category.label}</a>
+          ))
+        }
+      </nav>
+
+      {
+        projectCategories[lang].map((category) => {
+          const items = projects.filter((project) => project.data.category === category.key);
+
+          return (
+            <section class="project-category" id={category.key}>
+              <div class="section__header">
+                <div>
+                  <p class="kicker">Portfolio</p>
+                  <h2>{category.label}</h2>
+                </div>
+                <p>{category.description}</p>
+              </div>
+
+              {items.length > 0 ? (
+                <div class="project-grid">
+                  {items.map((project) => <ProjectCard project={project} />)}
+                </div>
+              ) : (
+                <p class="empty-state">{t.projects.empty}</p>
+              )}
+            </section>
+          );
+        })
+      }
+    </section>
+  </main>
+</Layout>

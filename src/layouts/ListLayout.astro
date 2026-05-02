@@ -1,0 +1,30 @@
+---
+import type { Lang } from "../site.config";
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  kicker?: string;
+  active?: string;
+  lang?: Lang;
+}
+
+const { title, description, kicker, active = "", lang = "zh" } = Astro.props;
+---
+
+<Layout title={title} description={description} active={active} lang={lang}>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        {kicker && <p class="kicker">{kicker}</p>}
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <slot />
+    </section>
+  </main>
+</Layout>

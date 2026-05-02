@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+import OptimizedImage from "../ui/OptimizedImage.astro";
+
+type Entry = CollectionEntry<"blog"> | CollectionEntry<"projects">;
+
+interface Props {
+  entry: Entry;
+  size?: "large" | "small" | "full";
+}
+
+const { entry, size = "small" } = Astro.props;
+const href =
+  entry.data.lang === "en"
+    ? `/en/${entry.collection}/${entry.data.path}`
+    : `/${entry.collection}/${entry.data.path}`;
+const label = entry.collection === "blog" ? "Blog" : "Project";
+const isPriority = size === "large" || size === "full";
+const sizes =
+  size === "large"
+    ? "(min-width: 980px) 720px, calc(100vw - 2rem)"
+    : "(min-width: 980px) 360px, calc(100vw - 2rem)";
+---
+
+<a href={href} class:list={["featured-card", `featured-card--${size}`]}>
+  <OptimizedImage
+    src={entry.data.image.src}
+    alt={entry.data.image.alt}
+    width={1600}
+    height={900}
+    loading={isPriority ? "eager" : "lazy"}
+    fetchpriority={isPriority ? "high" : "auto"}
+    sizes={sizes}
+  />
+  <span class="featured-card__type">{label}</span>
+  <span class="featured-card__body">
+    <strong>{entry.data.title}</strong>
+    <span>{entry.data.description}</span>
+  </span>
+</a>

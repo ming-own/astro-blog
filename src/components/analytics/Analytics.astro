@@ -1,0 +1,48 @@
+---
+import { analyticsConfig, type Lang } from "../../site.config";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "zh" } = Astro.props;
+const analytics = analyticsConfig;
+---
+
+{
+  analytics.isEnabled && analytics.provider === "plausible" && (
+    <script defer data-domain={analytics.domain} src={analytics.scriptSrc}></script>
+  )
+}
+
+{
+  analytics.isEnabled && analytics.provider === "umami" && (
+    <script defer data-website-id={analytics.websiteId} src={analytics.scriptSrc}></script>
+  )
+}
+
+{
+  analytics.isEnabled && analytics.provider === "custom" && (
+    <script define:vars={{ endpoint: analytics.endpoint, lang }}>
+      const payload = {
+        path: window.location.pathname,
+        title: document.title,
+        referrer: document.referrer,
+        language: lang,
+        timestamp: new Date().toISOString(),
+      };
+
+      const body = JSON.stringify(payload);
+      const sent = navigator.sendBeacon?.(endpoint, new Blob([body], { type: "application/json" }));
+
+      if (!sent) {
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    </script>
+  )
+}

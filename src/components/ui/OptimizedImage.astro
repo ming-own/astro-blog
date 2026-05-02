@@ -1,0 +1,70 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  widths?: number[];
+  sizes?: string;
+  loading?: "eager" | "lazy";
+  fetchpriority?: "high" | "low" | "auto";
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  width = 1600,
+  height = 900,
+  widths = [320, 480, 640, 800, 1024, 1280, 1600],
+  sizes = "(min-width: 980px) 33vw, 100vw",
+  loading = "lazy",
+  fetchpriority = loading === "eager" ? "high" : "auto",
+  class: className,
+} = Astro.props;
+
+const aspectRatio = height / width;
+
+function uniqueSortedWidths(values: number[]) {
+  return [...new Set(values.filter((value) => value > 0 && value <= width))].sort((a, b) => a - b);
+}
+
+function getOptimizedSrc(originalSrc: string, targetWidth: number) {
+  try {
+    const url = new URL(originalSrc);
+
+    if (url.hostname === "images.unsplash.com") {
+      url.searchParams.set("auto", "format");
+      url.searchParams.set("fit", url.searchParams.get("fit") ?? "crop");
+      url.searchParams.set("w", String(targetWidth));
+      url.searchParams.set("h", String(Math.round(targetWidth * aspectRatio)));
+      url.searchParams.set("q", url.searchParams.get("q") ?? "80");
+      return url.toString();
+    }
+  } catch {
+    return originalSrc;
+  }
+
+  return originalSrc;
+}
+
+const responsiveWidths = uniqueSortedWidths(widths);
+const srcset =
+  responsiveWidths.length > 0
+    ? responsiveWidths.map((targetWidth) => `${getOptimizedSrc(src, targetWidth)} ${targetWidth}w`).join(", ")
+    : undefined;
+const fallbackSrc = getOptimizedSrc(src, Math.min(width, responsiveWidths.at(-1) ?? width));
+---
+
+<img
+  src={fallbackSrc}
+  srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={loading}
+  decoding="async"
+  fetchpriority={fetchpriority}
+  class={className}
+/>

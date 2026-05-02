@@ -1,0 +1,33 @@
+---
+import type { Lang } from "../site.config";
+import Layout from "./Layout.astro";
+
+interface Props {
+  status: string;
+  title: string;
+  description: string;
+  lang?: Lang;
+  homeHref?: string;
+  homeLabel?: string;
+}
+
+const {
+  status,
+  title,
+  description,
+  lang = "zh",
+  homeHref = lang === "en" ? "/en" : "/",
+  homeLabel = lang === "en" ? "Back home" : "返回首页",
+} = Astro.props;
+---
+
+<Layout title={title} description={description} lang={lang}>
+  <main class="error-page">
+    <section class="error-panel">
+      <p class="kicker">{status}</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <a class="button button--dark" href={homeHref}>{homeLabel}</a>
+    </section>
+  </main>
+</Layout>

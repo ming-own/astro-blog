@@ -1,0 +1,13 @@
+---
+import type { Lang } from "../../site.config";
+import { formatDate } from "../../utils/formatDate";
+
+interface Props {
+  date: Date;
+  lang?: Lang;
+}
+
+const { date, lang = "zh" } = Astro.props;
+---
+
+<time datetime={date.toISOString()}>{formatDate(date, lang)}</time>

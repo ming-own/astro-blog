@@ -1,0 +1,22 @@
+---
+import type { TocItem } from "../../../utils/toc";
+
+interface Props {
+  heading: TocItem;
+}
+
+const { heading } = Astro.props;
+---
+
+<li class={`toc-item toc-item--depth-${heading.depth}`}>
+  <a href={`#${heading.slug}`}>{heading.text}</a>
+  {
+    heading.subheadings.length > 0 && (
+      <ol>
+        {heading.subheadings.map((subheading) => (
+          <Astro.self heading={subheading} />
+        ))}
+      </ol>
+    )
+  }
+</li>

@@ -1,0 +1,49 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../../layouts/Layout.astro";
+import {
+  createAlternatePaths,
+  getBlogSeriesHref,
+  groupBlogEntriesBySeries,
+} from "../../../utils/content";
+
+const lang = "en";
+const posts = await getCollection("blog", ({ data }) => !data.draft && data.lang === lang);
+const seriesGroups = groupBlogEntriesBySeries(posts);
+const alternatePaths = createAlternatePaths({
+  zh: "/blog/series",
+  en: "/en/blog/series",
+});
+---
+
+<Layout
+  title="Series"
+  description="Browse blog posts grouped by topic."
+  active="blog"
+  lang={lang}
+  alternatePaths={alternatePaths}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Series</p>
+        <h1>Series</h1>
+        <p>Related posts are grouped into reading paths that are easier to continue.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="content-grid content-grid--2">
+        {
+          seriesGroups.map((series) => (
+            <article class="series-card">
+              <span>{series.entries.length} posts</span>
+              <h2><a href={getBlogSeriesHref(series.key, lang)}>{series.title}</a></h2>
+              <p>{series.entries[0]?.data.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</Layout>

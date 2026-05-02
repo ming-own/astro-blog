@@ -1,0 +1,162 @@
+---
+import type { AlternatePath, Lang } from "../site.config";
+import ArticleEnhancements from "../components/content/ArticleEnhancements.astro";
+import ContentProtection from "../components/content/ContentProtection.astro";
+import PostCopyright from "../components/content/PostCopyright.astro";
+import PostNavigation from "../components/content/PostNavigation.astro";
+import PostSeries from "../components/content/PostSeries.astro";
+import Tags from "../components/content/Tags.astro";
+import ToC from "../components/content/ToC/ToC.astro";
+import OptimizedImage from "../components/ui/OptimizedImage.astro";
+import Layout from "./Layout.astro";
+import type { MarkdownHeading } from "../utils/toc";
+
+interface NavItem {
+  href: string;
+  title: string;
+  meta?: string;
+  isCurrent?: boolean;
+}
+
+interface CoverImage {
+  src: string;
+  alt: string;
+  credit?: string;
+  creditUrl?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  active: string;
+  lang?: Lang;
+  backHref: string;
+  backLabel: string;
+  meta: string[];
+  tags?: string[];
+  headings?: MarkdownHeading[];
+  previous?: NavItem;
+  next?: NavItem;
+  previousLabel?: string;
+  nextLabel?: string;
+  tocLabel?: string;
+  alternatePaths?: AlternatePath[];
+  ogImage?: string;
+  ogImageAlt?: string;
+  publishedTime?: Date;
+  updatedTime?: Date;
+  showCopyright?: boolean;
+  protectContent?: boolean;
+  coverImage?: CoverImage;
+  seriesTitle?: string;
+  seriesItems?: NavItem[];
+}
+
+const {
+  title,
+  description,
+  active,
+  lang = "zh",
+  backHref,
+  backLabel,
+  meta,
+  tags = [],
+  headings = [],
+  previous,
+  next,
+  previousLabel = lang === "en" ? "Previous" : "上一篇",
+  nextLabel = lang === "en" ? "Next" : "下一篇",
+  tocLabel = lang === "en" ? "On this page" : "目录",
+  alternatePaths,
+  ogImage,
+  ogImageAlt,
+  publishedTime,
+  updatedTime,
+  showCopyright = active === "blog",
+  protectContent = active === "blog",
+  coverImage,
+  seriesTitle = lang === "en" ? "Series" : "系列",
+  seriesItems = [],
+} = Astro.props;
+
+const hasToc = headings.some((heading) => heading.depth >= 2 && heading.depth <= 3);
+---
+
+<Layout
+  title={title}
+  description={description}
+  active={active}
+  lang={lang}
+  type="article"
+  alternatePaths={alternatePaths}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+  publishedTime={publishedTime}
+  updatedTime={updatedTime}
+>
+  <main>
+    <div class:list={["article-shell", { "article-shell--with-toc": hasToc }]}>
+      <article class="article">
+        <a class="article-back" href={backHref}>{backLabel}</a>
+
+        <header class="article-hero">
+          <div class="post-meta">
+            {meta.map((item) => <span>{item}</span>)}
+          </div>
+          <h1>{title}</h1>
+          <p>{description}</p>
+          <Tags tags={tags} />
+        </header>
+
+        {
+          coverImage && (
+            <figure class="article-cover">
+              <OptimizedImage
+                src={coverImage.src}
+                alt={coverImage.alt}
+                width={1600}
+                height={900}
+                loading="eager"
+                fetchpriority="high"
+                sizes="(min-width: 1180px) 820px, calc(100vw - 2rem)"
+              />
+              {(coverImage.credit || coverImage.creditUrl) && (
+                <figcaption>
+                  {coverImage.creditUrl ? (
+                    <a href={coverImage.creditUrl} rel="noreferrer" target="_blank">
+                      {coverImage.credit ?? coverImage.creditUrl}
+                    </a>
+                  ) : (
+                    coverImage.credit
+                  )}
+                </figcaption>
+              )}
+            </figure>
+          )
+        }
+
+        <div
+          class="article-body prose-content"
+          data-content-protected={protectContent ? "true" : undefined}
+        >
+          <slot />
+        </div>
+
+        {protectContent && <ContentProtection />}
+        <PostSeries title={seriesTitle} items={seriesItems} />
+        {showCopyright && <PostCopyright title={title} lang={lang} />}
+
+        <PostNavigation
+          previous={previous}
+          next={next}
+          previousLabel={previousLabel}
+          nextLabel={nextLabel}
+        />
+      </article>
+
+      {hasToc && <ToC headings={headings} label={tocLabel} />}
+    </div>
+  </main>
+
+  <ArticleEnhancements lang={lang} allowCodeCopy={!protectContent} />
+</Layout>

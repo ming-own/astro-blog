@@ -1,0 +1,40 @@
+<script>
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const targets = [
+    ".page-hero__inner",
+    ".section__header",
+    ".post-card",
+    ".project-card",
+    ".featured-card",
+    ".feature-card",
+    ".content-card",
+    ".panel",
+    ".resume-block",
+    ".stat-card",
+    ".article",
+    ".toc-panel",
+  ].join(",");
+
+  if (!motionQuery.matches) {
+    document.documentElement.classList.add("motion-ready");
+
+    const revealTargets = Array.from(document.querySelectorAll(targets));
+    revealTargets.forEach((element, index) => {
+      element.setAttribute("data-reveal", "");
+      element.style.setProperty("--reveal-delay", `${Math.min(index % 6, 5) * 45}ms`);
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.setAttribute("data-visible", "");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+
+    revealTargets.forEach((element) => observer.observe(element));
+  }
+</script>

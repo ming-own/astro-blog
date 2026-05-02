@@ -1,0 +1,49 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import {
+  createAlternatePaths,
+  getBlogSeriesHref,
+  groupBlogEntriesBySeries,
+} from "../../utils/content";
+
+const lang = "zh";
+const posts = await getCollection("blog", ({ data }) => !data.draft && data.lang === lang);
+const seriesGroups = groupBlogEntriesBySeries(posts);
+const alternatePaths = createAlternatePaths({
+  zh: "/blog/series",
+  en: "/en/blog/series",
+});
+---
+
+<Layout
+  title="文章系列"
+  description="按主题系列整理博客文章。"
+  active="blog"
+  lang={lang}
+  alternatePaths={alternatePaths}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Series</p>
+        <h1>文章系列</h1>
+        <p>把同一主题下的文章串起来，形成更容易继续阅读的路径。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="content-grid content-grid--2">
+        {
+          seriesGroups.map((series) => (
+            <article class="series-card">
+              <span>{series.entries.length} 篇</span>
+              <h2><a href={getBlogSeriesHref(series.key, lang)}>{series.title}</a></h2>
+              <p>{series.entries[0]?.data.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</Layout>

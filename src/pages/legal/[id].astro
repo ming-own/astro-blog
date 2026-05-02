@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection, render } from "astro:content";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { createAlternatePaths } from "../../utils/content";
+import { formatDate } from "../../utils/formatDate";
+
+interface Props {
+  doc: CollectionEntry<"legal">;
+}
+
+export async function getStaticPaths() {
+  const docs = await getCollection("legal", ({ data }) => data.lang === "zh");
+
+  return docs.map((doc) => ({
+    params: { id: doc.data.path },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+const { Content, headings } = await render(doc);
+const alternatePaths = createAlternatePaths({
+  zh: `/legal/${doc.data.path}`,
+  en: `/en/legal/${doc.data.path}`,
+});
+---
+
+<ArticleLayout
+  title={doc.data.title}
+  description={doc.data.description}
+  active=""
+  lang="zh"
+  backHref="/"
+  backLabel="返回首页"
+  meta={[`更新于 ${formatDate(doc.data.updatedDate, "zh")}`]}
+  headings={headings}
+  alternatePaths={alternatePaths}
+  updatedTime={doc.data.updatedDate}
+>
+  <Content />
+</ArticleLayout>

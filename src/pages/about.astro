@@ -1,0 +1,64 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { locales, site, timeline } from "../site.config";
+
+const lang = "zh";
+const t = locales[lang];
+---
+
+<Layout
+  title="关于"
+  description={t.about.description}
+  active="about"
+  lang={lang}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">{t.about.kicker}</p>
+        <h1>{t.about.title}</h1>
+        <p>{t.about.description}</p>
+      </div>
+    </section>
+
+    <section class="section two-column">
+      <div class="prose">
+        <h2>{t.about.introTitle}</h2>
+        <p>{t.about.intro}</p>
+        <p>{t.about.second}</p>
+
+        <div class="button-row">
+          <a class="button button--dark" href={`mailto:${site.email}`}>{t.about.contact}</a>
+          <a class="button" href={site.github}>GitHub</a>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2>{t.about.principleTitle}</h2>
+        <p>{t.about.principle}</p>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section__header">
+        <div>
+          <p class="kicker">Roadmap</p>
+          <h2>{t.about.roadmapTitle}</h2>
+        </div>
+        <p>{t.about.roadmapDescription}</p>
+      </div>
+
+      <div class="timeline">
+        {
+          timeline[lang].map((item) => (
+            <article class="timeline-item">
+              <time>{item.time}</time>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</Layout>

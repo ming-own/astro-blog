@@ -1,0 +1,113 @@
+---
+import SocialLinks from "../ui/SocialLinks.astro";
+import HoneypotField from "../ui/form/HoneypotField.astro";
+import { formConfig, locales, localizedPath, site, type Lang } from "../../site.config";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "zh" } = Astro.props;
+const t = locales[lang];
+const currentYear = new Date().getFullYear();
+const newsletterForm = formConfig.newsletter;
+const newsletterAction = newsletterForm.isConfigured ? newsletterForm.endpoint : localizedPath(lang, "/newsletter");
+const newsletterMethod = newsletterForm.isConfigured ? newsletterForm.method : "get";
+const footerLabel =
+  lang === "en"
+    ? {
+        content: "Content",
+        resources: "Resources",
+        blog: "Blog",
+        projects: "Projects",
+        about: "About",
+        search: "Search",
+        resume: "Resume",
+        contact: "Contact",
+        sitemap: "Sitemap",
+        newsletterTitle: "Stay Updated",
+        newsletterText: "A newsletter form can be connected later.",
+        subscribe: "Subscribe",
+        privacy: "Privacy",
+        terms: "Terms",
+        rights: "All rights reserved.",
+        honeypot: "Leave this field empty",
+      }
+    : {
+        content: "目录",
+        resources: "资源",
+        blog: "博客",
+        projects: "作品集",
+        about: "关于",
+        search: "搜索",
+        resume: "简历",
+        contact: "联系",
+        sitemap: "站点地图",
+        newsletterTitle: "订阅更新",
+        newsletterText: "订阅入口会在后续接入表单服务。",
+        subscribe: "订阅",
+        privacy: "隐私政策",
+        terms: "使用条款",
+        rights: "版权所有。",
+        honeypot: "请留空",
+      };
+const socialLinks = [
+  { label: "Email", href: `mailto:${site.email}`, icon: "email" as const },
+  { label: "GitHub", href: site.github, icon: "github" as const },
+  { label: "RSS", href: "/rss.xml", icon: "rss" as const },
+];
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <section class="footer-brand">
+      <h2>{t.title}</h2>
+      <p>{t.description}</p>
+      <SocialLinks links={socialLinks} compact />
+    </section>
+
+    <section class="footer-links" aria-label={lang === "en" ? "Content navigation" : "内容导航"}>
+      <h3>{footerLabel.content}</h3>
+      <a href={localizedPath(lang, "/blog")}>{footerLabel.blog}</a>
+      <a href={localizedPath(lang, "/projects")}>{footerLabel.projects}</a>
+      <a href={localizedPath(lang, "/about")}>{footerLabel.about}</a>
+      <a href={localizedPath(lang, "/search")}>{footerLabel.search}</a>
+    </section>
+
+    <section class="footer-links" aria-label={lang === "en" ? "Resource navigation" : "资源导航"}>
+      <h3>{footerLabel.resources}</h3>
+      <a href={localizedPath(lang, "/resume")}>{footerLabel.resume}</a>
+      <a href={localizedPath(lang, "/contact")}>{footerLabel.contact}</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/sitemap.xml">{footerLabel.sitemap}</a>
+    </section>
+
+    <section class="footer-newsletter">
+      <h3>{footerLabel.newsletterTitle}</h3>
+      <p>{footerLabel.newsletterText}</p>
+      <form
+        class="newsletter-form"
+        action={newsletterAction}
+        method={newsletterMethod}
+        enctype={newsletterForm.isConfigured ? newsletterForm.enctype : undefined}
+        accept-charset="UTF-8"
+      >
+        {newsletterForm.isConfigured && <input type="hidden" name="form-name" value="newsletter" />}
+        {newsletterForm.isConfigured && <input type="hidden" name="language" value={lang} />}
+        {newsletterForm.isConfigured && <input type="hidden" name="source" value={Astro.url.pathname} />}
+        {newsletterForm.isConfigured && <HoneypotField label={footerLabel.honeypot} />}
+        <input type="email" name="email" placeholder="you@example.com" aria-label="Email" required />
+        <button type="submit">{footerLabel.subscribe}</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="site-footer__bottom">
+    <span>© {currentYear} {site.name}. {footerLabel.rights}</span>
+    <span>
+      <a href={localizedPath(lang, "/legal/privacy-policy")}>{footerLabel.privacy}</a>
+      {" · "}
+      <a href={localizedPath(lang, "/legal/terms-of-service")}>{footerLabel.terms}</a>
+    </span>
+  </div>
+</footer>

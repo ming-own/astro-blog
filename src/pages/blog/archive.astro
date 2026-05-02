@@ -1,0 +1,53 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { createAlternatePaths, getBlogHref, groupBlogEntriesByYear } from "../../utils/content";
+import { formatDate } from "../../utils/formatDate";
+
+const lang = "zh";
+const posts = await getCollection("blog", ({ data }) => !data.draft && data.lang === lang);
+const groups = groupBlogEntriesByYear(posts);
+const alternatePaths = createAlternatePaths({
+  zh: "/blog/archive",
+  en: "/en/blog/archive",
+});
+---
+
+<Layout
+  title="文章归档"
+  description="按年份回看所有已发布文章。"
+  active="blog"
+  lang={lang}
+  alternatePaths={alternatePaths}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Archive</p>
+        <h1>文章归档</h1>
+        <p>把文章按发布时间整理，方便从时间线回看学习路径和项目复盘。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="archive-list">
+        {
+          groups.map((group) => (
+            <section class="archive-year">
+              <h2>{group.year}</h2>
+              <ol>
+                {group.entries.map((post) => (
+                  <li>
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+                    <a href={getBlogHref(post, lang)}>{post.data.title}</a>
+                    <span>{post.data.category}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</Layout>

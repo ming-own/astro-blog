@@ -1,0 +1,68 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { locales, resumeHighlights, skillGroups, site } from "../site.config";
+
+const lang = "zh";
+const t = locales[lang];
+---
+
+<Layout
+  title="简历"
+  description={t.resume.description}
+  active="resume"
+  lang={lang}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">{t.resume.kicker}</p>
+        <h1>{t.resume.title}</h1>
+        <p>{t.resume.description}</p>
+      </div>
+    </section>
+
+    <section class="section resume-grid">
+      <div>
+        <article class="resume-block">
+          <h2>{t.resume.profileTitle}</h2>
+          <p>{t.resume.profile}</p>
+        </article>
+
+        <article class="resume-block">
+          <h2>{t.resume.experienceTitle}</h2>
+          <ul class="resume-list">
+            {
+              resumeHighlights[lang].map((item) => (
+                <li>
+                  <strong>{item.title}</strong>
+                  <p>{item.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </article>
+      </div>
+
+      <aside>
+        <article class="resume-block">
+          <h2>{t.resume.contactTitle}</h2>
+          <p>Email: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p>GitHub: <a href={site.github}>{site.github}</a></p>
+        </article>
+
+        <div class="skill-grid">
+          {
+            skillGroups[lang].map((group) => (
+              <article class="skill-card">
+                <h3>{group.title}</h3>
+                <ul>
+                  {group.items.map((item) => <li class="tag">{item}</li>)}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </aside>
+    </section>
+  </main>
+</Layout>

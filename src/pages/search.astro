@@ -1,0 +1,25 @@
+---
+import "../styles/search.css";
+import PagefindSearch from "../components/search/PagefindSearch.astro";
+import Layout from "../layouts/Layout.astro";
+import { locales } from "../site.config";
+
+const lang = "zh";
+const t = locales[lang];
+---
+
+<Layout title="搜索" description={t.search.description} active="" lang={lang}>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">{t.search.kicker}</p>
+        <h1>{t.search.title}</h1>
+        <p>{t.search.description}</p>
+      </div>
+    </section>
+
+    <section class="section search-section" data-pagefind-ignore>
+      <PagefindSearch id="site-search" lang={lang} />
+    </section>
+  </main>
+</Layout>

@@ -9,9 +9,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "validate": "npm run build",
+    "hooks:install": "node scripts/install-git-hooks.mjs",
+    "commit:check": "node scripts/check-commit-message.mjs",
+    "prepare": "node scripts/install-git-hooks.mjs"
   },
   "dependencies": {
     "astro": "^6.2.1"
+  },
+  "devDependencies": {
+    "astro-pagefind": "^1.8.6"
   }
 }

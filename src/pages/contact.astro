@@ -1,0 +1,59 @@
+---
+import InputField from "../components/ui/form/InputField.astro";
+import ResponseMessage from "../components/ui/form/ResponseMessage.astro";
+import TextArea from "../components/ui/form/TextArea.astro";
+import HoneypotField from "../components/ui/form/HoneypotField.astro";
+import Button from "../components/ui/button/Button.astro";
+import Layout from "../layouts/Layout.astro";
+import { formConfig, site } from "../site.config";
+
+const form = formConfig.contact;
+const formNotice = form.isConfigured
+  ? "表单会提交到你在 PUBLIC_CONTACT_FORM_ENDPOINT 中配置的服务。"
+  : "当前未配置表单服务，提交后会打开本地邮件客户端。";
+---
+
+<Layout
+  title="联系"
+  description="如果你想交流项目、文章、实习或合作，可以从这里发起联系。"
+  active="about"
+  lang="zh"
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Contact</p>
+        <h1>联系我</h1>
+        <p>项目想法、文章反馈、合作沟通，都可以先从一封简短的信息开始。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="form-layout">
+        <div class="panel">
+          <h2>推荐方式</h2>
+          <p>站点保持静态优先。你可以配置第三方表单端点，也可以直接写邮件到：</p>
+          <p><a class="text-link text-link--accent" href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+
+        <form
+          class="contact-form"
+          action={form.endpoint}
+          method={form.method}
+          enctype={form.enctype}
+          accept-charset="UTF-8"
+        >
+          <input type="hidden" name="form-name" value="contact" />
+          <input type="hidden" name="language" value="zh" />
+          <input type="hidden" name="source" value={Astro.url.pathname} />
+          <HoneypotField label="请留空" />
+          <InputField label="你的名字" name="name" autocomplete="name" required />
+          <InputField label="邮箱" name="email" type="email" autocomplete="email" required />
+          <TextArea label="想聊的内容" name="message" required />
+          <ResponseMessage>{formNotice}</ResponseMessage>
+          <Button type="submit" variant="dark">{form.isConfigured ? "发送信息" : "发送邮件"}</Button>
+        </form>
+      </div>
+    </section>
+  </main>
+</Layout>

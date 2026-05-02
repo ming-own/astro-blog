@@ -1,0 +1,76 @@
+---
+import "@pagefind/default-ui/css/ui.css";
+
+interface Props {
+  id: string;
+  className?: string;
+  lang?: "zh" | "en";
+  query?: string;
+}
+
+const { id, className = "pagefind-ui", lang = "zh", query } = Astro.props;
+const bundlePath = `${import.meta.env.BASE_URL}pagefind/`;
+const defaultFilters = { language: lang };
+const uiOptions = {
+  showSubResults: true,
+  showImages: false,
+  autofocus: true,
+  focusOnSlash: true,
+  pageSize: 8,
+};
+---
+
+<div
+  id={id}
+  class:list={[className, "pagefind-init"]}
+  data-pagefind-ui
+  data-pagefind-ignore
+  data-bundle-path={bundlePath}
+  data-query={query}
+  data-default-filters={JSON.stringify(defaultFilters)}
+  data-ui-options={JSON.stringify(uiOptions)}
+>
+</div>
+
+<script>
+  import { PagefindUI } from "@pagefind/default-ui";
+
+  function initPagefind() {
+    const allSelector = "[data-pagefind-ui]";
+
+    for (const el of document.querySelectorAll(`${allSelector}.pagefind-init`)) {
+      const elSelector = [
+        ...(el.id ? [`#${el.id}`] : []),
+        ...[...el.classList.values()].map((className) => `.${className}`),
+        allSelector,
+      ].join("");
+      const bundlePath = el.getAttribute("data-bundle-path");
+      const opts = JSON.parse(el.getAttribute("data-ui-options") ?? "{}");
+      const defaultFilters = JSON.parse(el.getAttribute("data-default-filters") ?? "{}");
+      const search = new PagefindUI({
+        ...opts,
+        element: elSelector,
+        bundlePath,
+      });
+
+      if (Object.keys(defaultFilters).length > 0) {
+        search.triggerFilters(defaultFilters);
+      }
+
+      el.classList.remove("pagefind-init");
+      const query = el.getAttribute("data-query");
+
+      if (query) {
+        search.triggerSearch(query);
+      }
+    }
+  }
+
+  document.addEventListener("astro:page-load", initPagefind);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPagefind);
+  } else {
+    initPagefind();
+  }
+</script>

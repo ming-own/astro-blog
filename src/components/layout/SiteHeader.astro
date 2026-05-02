@@ -1,0 +1,99 @@
+---
+import { locales, localizedPath, site, type Lang } from "../../site.config";
+
+interface Props {
+  active?: string;
+  lang?: Lang;
+}
+
+const { active = "", lang = "zh" } = Astro.props;
+const t = locales[lang];
+---
+
+<header class="site-header">
+  <nav class="header-shell" aria-label="主导航">
+    <a class="brand" href={localizedPath(lang, "/")} aria-label={`${site.name} ${t.nav[0].label}`}>
+      {site.name}
+    </a>
+
+    <div class="site-nav site-nav--desktop">
+      {
+        t.nav.map((item) => (
+          <a href={item.href} class:list={{ "is-active": active === item.key }}>
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="header-actions">
+      <a class="search-link" href={localizedPath(lang, "/search")} aria-label={t.searchLabel}>
+        <span class="search-icon" aria-hidden="true"></span>
+        <span>{t.searchPlaceholder}</span>
+        <kbd>/</kbd>
+      </a>
+
+      <a class="language-link" href={t.switchHref}>{t.switchLang}</a>
+
+      <button class="theme-toggle" type="button" aria-label={t.themeLabel}>
+        <span class="theme-toggle__sun" aria-hidden="true"></span>
+        <span class="theme-toggle__moon" aria-hidden="true"></span>
+      </button>
+
+      <button
+        class="mobile-menu-button"
+        type="button"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label={t.menuLabel}
+      >
+        <span class="menu-icon" aria-hidden="true"></span>
+        <span class="close-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="mobile-menu" data-state="closed">
+      {
+        t.nav.map((item) => (
+          <a href={item.href} class:list={{ "is-active": active === item.key }}>
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+</header>
+
+<script>
+  const themeToggle = document.querySelector(".theme-toggle");
+  const mobileMenuButton = document.querySelector(".mobile-menu-button");
+  const mobileMenu = document.getElementById("mobile-menu");
+  const overlay = document.getElementById("overlay");
+
+  themeToggle?.addEventListener("click", () => {
+    const root = document.documentElement;
+    const nextIsDark = !root.classList.contains("dark");
+    root.classList.toggle("dark", nextIsDark);
+    localStorage.setItem("theme", nextIsDark ? "dark" : "light");
+  });
+
+  if (mobileMenuButton && mobileMenu && overlay) {
+    const closeMenu = () => {
+      mobileMenu.dataset.state = "closed";
+      mobileMenuButton.setAttribute("aria-expanded", "false");
+      overlay.dataset.state = "closed";
+    };
+
+    mobileMenuButton.addEventListener("click", () => {
+      const willOpen = mobileMenu.dataset.state !== "open";
+      mobileMenu.dataset.state = willOpen ? "open" : "closed";
+      mobileMenuButton.setAttribute("aria-expanded", String(willOpen));
+      overlay.dataset.state = willOpen ? "open" : "closed";
+    });
+
+    overlay.addEventListener("click", closeMenu);
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+  }
+</script>

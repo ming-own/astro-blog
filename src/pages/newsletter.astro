@@ -1,0 +1,48 @@
+---
+import InputField from "../components/ui/form/InputField.astro";
+import ResponseMessage from "../components/ui/form/ResponseMessage.astro";
+import HoneypotField from "../components/ui/form/HoneypotField.astro";
+import Button from "../components/ui/button/Button.astro";
+import Layout from "../layouts/Layout.astro";
+import { formConfig } from "../site.config";
+
+const form = formConfig.newsletter;
+const formNotice = form.isConfigured
+  ? "订阅会提交到 PUBLIC_NEWSLETTER_FORM_ENDPOINT 配置的服务。"
+  : "订阅端点尚未启用。配置 PUBLIC_NEWSLETTER_FORM_ENDPOINT 后，这个表单会自动可提交。";
+---
+
+<Layout
+  title="订阅"
+  description="订阅后续文章、项目复盘和学习路线更新。"
+  active="blog"
+  lang="zh"
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Newsletter</p>
+        <h1>订阅更新</h1>
+        <p>这里预留给后续邮件订阅。当前模板已经准备好静态表单、反垃圾字段和端点配置。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <form
+        class="newsletter-page-form"
+        action={form.isConfigured ? form.endpoint : Astro.url.pathname}
+        method={form.method}
+        enctype={form.enctype}
+        accept-charset="UTF-8"
+      >
+        <input type="hidden" name="form-name" value="newsletter" />
+        <input type="hidden" name="language" value="zh" />
+        <input type="hidden" name="source" value={Astro.url.pathname} />
+        <HoneypotField label="请留空" />
+        <InputField label="邮箱" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+        <ResponseMessage type={form.isConfigured ? "success" : "info"}>{formNotice}</ResponseMessage>
+        <Button type="submit" variant="dark" disabled={!form.isConfigured}>订阅</Button>
+      </form>
+    </section>
+  </main>
+</Layout>

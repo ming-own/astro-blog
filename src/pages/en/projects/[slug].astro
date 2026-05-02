@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection, render } from "astro:content";
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import {
+  createAlternatePaths,
+  findTranslatedEntry,
+  getAdjacentEntries,
+  getProjectHref,
+  sortProjectEntries,
+} from "../../../utils/content";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects", ({ data }) => data.lang === "en");
+
+  return projects.map((project) => ({
+    params: { slug: project.data.path },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content, headings } = await render(project);
+const allProjectEntries = await getCollection("projects");
+const allProjects = sortProjectEntries(allProjectEntries.filter((entry) => entry.data.lang === "en"));
+const { previous, next } = getAdjacentEntries(allProjects, project.id);
+const zhProject = findTranslatedEntry(allProjectEntries, project, "zh");
+const enProject = findTranslatedEntry(allProjectEntries, project, "en");
+const alternatePaths = createAlternatePaths({
+  zh: zhProject ? getProjectHref(zhProject, "zh") : undefined,
+  en: enProject ? getProjectHref(enProject, "en") : undefined,
+});
+---
+
+<ArticleLayout
+  title={project.data.title}
+  description={project.data.description}
+  active="projects"
+  lang="en"
+  backHref="/en/projects"
+  backLabel="Back to portfolio"
+  meta={[project.data.type, project.data.statusLabel]}
+  tags={project.data.highlights}
+  headings={headings}
+  alternatePaths={alternatePaths}
+  coverImage={project.data.image}
+  ogImage={`/og/projects/en/${project.data.path}.svg`}
+  ogImageAlt={project.data.image.alt}
+  previous={previous && { href: getProjectHref(previous, "en"), title: previous.data.title }}
+  next={next && { href: getProjectHref(next, "en"), title: next.data.title }}
+>
+  <Content />
+</ArticleLayout>

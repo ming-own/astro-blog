@@ -1,0 +1,58 @@
+---
+import type { BlogEntry } from "../../../utils/content";
+import { getCollection } from "astro:content";
+import Layout from "../../../layouts/Layout.astro";
+import PostCard from "../../../components/content/PostCard.astro";
+import {
+  createAlternatePaths,
+  getBlogSeriesHref,
+  groupBlogEntriesBySeries,
+} from "../../../utils/content";
+
+interface Props {
+  seriesKey: string;
+  title: string;
+  entries: BlogEntry[];
+}
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft && data.lang === "zh");
+  const groups = groupBlogEntriesBySeries(posts);
+
+  return groups.map((group) => ({
+    params: { series: group.key },
+    props: { seriesKey: group.key, title: group.title, entries: group.entries },
+  }));
+}
+
+const lang = "zh";
+const { seriesKey, title, entries } = Astro.props;
+const alternatePaths = createAlternatePaths({
+  zh: getBlogSeriesHref(seriesKey, "zh"),
+  en: getBlogSeriesHref(seriesKey, "en"),
+});
+---
+
+<Layout
+  title={title}
+  description={`“${title}”系列文章。`}
+  active="blog"
+  lang={lang}
+  alternatePaths={alternatePaths}
+>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">Series</p>
+        <h1>{title}</h1>
+        <p>这个系列目前收录 {entries.length} 篇文章，适合按顺序阅读。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="post-grid">
+        {entries.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+  </main>
+</Layout>

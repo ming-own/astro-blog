@@ -1,0 +1,23 @@
+---
+interface Props {
+  title?: string;
+  items?: Array<{ title: string; href: string }>;
+}
+
+const { title = "Series", items = [] } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <aside class="series-box">
+      <h2>{title}</h2>
+      <ol>
+        {items.map((item) => (
+          <li>
+            <a href={item.href}>{item.title}</a>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  )
+}

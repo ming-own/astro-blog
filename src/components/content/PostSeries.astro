@@ -1,0 +1,33 @@
+---
+interface SeriesItem {
+  href: string;
+  title: string;
+  meta?: string;
+  isCurrent?: boolean;
+}
+
+interface Props {
+  title: string;
+  items: SeriesItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <aside class="series-box">
+      <h2>{title}</h2>
+      <ol>
+        {items.map((item) => (
+          <li class:list={[{ "is-current": item.isCurrent }]}>
+            <a href={item.href} aria-current={item.isCurrent ? "page" : undefined}>
+              <span>{item.title}</span>
+              {item.meta && <small>{item.meta}</small>}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  )
+}

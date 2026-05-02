@@ -1,0 +1,103 @@
+---
+import FeaturedCard from "../../components/content/FeaturedCard.astro";
+import PostCard from "../../components/content/PostCard.astro";
+import ProjectCard from "../../components/content/ProjectCard.astro";
+import HomeBackdrop from "../../components/ui/HomeBackdrop.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import { focusAreas, locales } from "../../site.config";
+
+const lang = "en";
+const t = locales[lang];
+type FeaturedEntry = CollectionEntry<"blog"> | CollectionEntry<"projects">;
+const undatedProjectTimestamp = new Date("1970-01-01").valueOf();
+const getFeaturedTimestamp = (entry: FeaturedEntry) => {
+  if (entry.collection === "blog") return entry.data.pubDate.valueOf();
+
+  return (entry.data.updatedDate ?? entry.data.pubDate)?.valueOf() ?? undatedProjectTimestamp;
+};
+const posts = (await getCollection("blog", ({ data }) => !data.draft && data.lang === lang)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const projects = (await getCollection("projects", ({ data }) => data.lang === lang)).sort(
+  (a, b) =>
+    getFeaturedTimestamp(b) - getFeaturedTimestamp(a) ||
+    (a.data.featured ?? 99) - (b.data.featured ?? 99),
+);
+const featuredProjects = projects.slice(0, 3);
+const latestPosts = posts.slice(0, 3);
+const featuredItems = [...posts, ...projects]
+  .sort((a, b) => getFeaturedTimestamp(b) - getFeaturedTimestamp(a))
+  .slice(0, 3);
+---
+
+<Layout title="Personal Blog & Portfolio" description={t.description} active="home" lang={lang}>
+  <main class="home-page">
+    <HomeBackdrop />
+    <section class="section home-intro">
+      <p class="kicker">AI / Backend / Writing</p>
+      <h1>{t.home.title}</h1>
+      <p>{t.home.intro}</p>
+    </section>
+
+    <section class="section section--compact" aria-label="Featured content">
+      <div class="featured-layout">
+        {
+          featuredItems.map((entry, index) => (
+            <FeaturedCard entry={entry} size={index === 0 ? "large" : "small"} />
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section__header">
+        <div>
+          <p class="kicker">{t.home.focusKicker}</p>
+          <h2>{t.home.focusTitle}</h2>
+        </div>
+        <p>{t.home.focusDescription}</p>
+      </div>
+
+      <div class="card-grid">
+        {
+          focusAreas[lang].map((area) => (
+            <article class="feature-card">
+              <h3>{area.title}</h3>
+              <p>{area.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section__header">
+        <div>
+          <p class="kicker">Latest Posts</p>
+          <h2>{t.home.latestPosts}</h2>
+        </div>
+        <a class="button" href="/en/blog">{t.home.viewPosts}</a>
+      </div>
+
+      <div class="post-grid">
+        {latestPosts.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section__header">
+        <div>
+          <p class="kicker">Latest Projects</p>
+          <h2>{t.home.latestProjects}</h2>
+        </div>
+        <a class="button" href="/en/projects">{t.home.viewProjects}</a>
+      </div>
+
+      <div class="project-grid project-grid--two">
+        {featuredProjects.slice(0, 2).map((project) => <ProjectCard project={project} />)}
+      </div>
+    </section>
+  </main>
+</Layout>

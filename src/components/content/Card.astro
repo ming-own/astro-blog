@@ -1,0 +1,39 @@
+---
+import OptimizedImage from "../ui/OptimizedImage.astro";
+
+interface Props {
+  href?: string;
+  title: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  meta?: string;
+}
+
+const { href, title, description, image, imageAlt = "", meta } = Astro.props;
+const Tag = href ? "a" : "article";
+---
+
+<Tag class="content-card" href={href}>
+  {
+    image && (
+      <span class="content-card__media">
+        <OptimizedImage
+          src={image}
+          alt={imageAlt}
+          width={1600}
+          height={900}
+          loading="lazy"
+          fetchpriority="low"
+          sizes="(min-width: 980px) 340px, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+          widths={[320, 480, 640, 800, 1024, 1280]}
+        />
+      </span>
+    )
+  }
+  <span class="content-card__body">
+    {meta && <span class="meta">{meta}</span>}
+    <strong>{title}</strong>
+    {description && <span>{description}</span>}
+  </span>
+</Tag>

@@ -1,0 +1,16 @@
+---
+import { getLinkClass, type LinkVariant } from "./link";
+
+interface Props {
+  href: string;
+  variant?: LinkVariant;
+  class?: string;
+}
+
+const { href, variant = "plain", class: className = "" } = Astro.props;
+const classes = `${getLinkClass(variant)} ${className}`.trim();
+---
+
+<a class={classes} href={href}>
+  <slot />
+</a>

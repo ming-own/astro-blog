@@ -1,0 +1,18 @@
+---
+import { controlClass, fieldClass } from "./styles";
+
+interface Props {
+  label: string;
+  name: string;
+  placeholder?: string;
+  required?: boolean;
+  rows?: number;
+}
+
+const { label, name, placeholder, required = false, rows = 6 } = Astro.props;
+---
+
+<label class={fieldClass}>
+  <span>{label}</span>
+  <textarea class={controlClass} name={name} placeholder={placeholder} required={required} rows={rows}></textarea>
+</label>

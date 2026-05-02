@@ -1,0 +1,75 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection, render } from "astro:content";
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import {
+  createAlternatePaths,
+  findTranslatedEntry,
+  getAdjacentEntries,
+  getBlogHref,
+  sortBlogEntries,
+} from "../../../utils/content";
+import { formatDate } from "../../../utils/formatDate";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft && data.lang === "en");
+
+  return posts.map((post) => ({
+    params: { slug: post.data.path },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const allPublishedPosts = await getCollection("blog", ({ data }) => !data.draft);
+const allPosts = sortBlogEntries(
+  allPublishedPosts.filter((entry) => entry.data.lang === "en"),
+);
+const { previous, next } = getAdjacentEntries(allPosts, post.id);
+const zhPost = findTranslatedEntry(allPublishedPosts, post, "zh");
+const enPost = findTranslatedEntry(allPublishedPosts, post, "en");
+const alternatePaths = createAlternatePaths({
+  zh: zhPost ? getBlogHref(zhPost, "zh") : undefined,
+  en: enPost ? getBlogHref(enPost, "en") : undefined,
+});
+const seriesPosts = post.data.series
+  ? allPosts.filter((entry) => entry.data.series?.key === post.data.series?.key)
+  : [];
+const seriesItems = seriesPosts
+  .sort((a, b) => (a.data.series?.order ?? 99) - (b.data.series?.order ?? 99))
+  .map((entry) => ({
+    href: getBlogHref(entry, "en"),
+    title: entry.data.title,
+    meta: formatDate(entry.data.pubDate, "en"),
+    isCurrent: entry.id === post.id,
+  }));
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  active="blog"
+  lang="en"
+  backHref="/en/blog"
+  backLabel="Back to blog"
+  meta={[formatDate(post.data.pubDate, "en"), post.data.category, post.data.readingTime]}
+  tags={post.data.tags}
+  headings={headings}
+  alternatePaths={alternatePaths}
+  coverImage={post.data.image}
+  ogImage={`/og/blog/en/${post.data.path}.svg`}
+  ogImageAlt={post.data.image.alt}
+  publishedTime={post.data.pubDate}
+  updatedTime={post.data.updatedDate ?? post.data.pubDate}
+  seriesTitle={post.data.series ? `Series: ${post.data.series.title}` : undefined}
+  seriesItems={seriesItems}
+  previous={previous && { href: getBlogHref(previous, "en"), title: previous.data.title }}
+  next={next && { href: getBlogHref(next, "en"), title: next.data.title }}
+>
+  <Content />
+</ArticleLayout>

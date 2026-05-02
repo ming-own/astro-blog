@@ -1,0 +1,13 @@
+---
+interface Props {
+  label?: string;
+  name?: string;
+}
+
+const { label = "Leave this field empty", name = "company" } = Astro.props;
+---
+
+<label class="honeypot-field" aria-hidden="true">
+  <span>{label}</span>
+  <input name={name} type="text" tabindex="-1" autocomplete="off" />
+</label>

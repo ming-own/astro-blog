@@ -1,0 +1,15 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  title: string;
+  direction?: "previous" | "next";
+}
+
+const { href, label, title, direction = "next" } = Astro.props;
+---
+
+<a class={`post-nav-link post-nav-link--${direction}`} href={href}>
+  <span>{label}</span>
+  <strong>{title}</strong>
+</a>

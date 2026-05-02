@@ -1,0 +1,35 @@
+---
+import PostCard from "../../components/content/PostCard.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import { locales } from "../../site.config";
+import { getBlogArchiveHref, getBlogSeriesIndexHref } from "../../utils/content";
+
+const lang = "en";
+const t = locales[lang];
+const posts = (await getCollection("blog", ({ data }) => !data.draft && data.lang === lang)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<Layout title="Blog" description={t.blog.description} active="blog" lang={lang}>
+  <main>
+    <section class="page-hero">
+      <div class="page-hero__inner">
+        <p class="kicker">{t.blog.kicker}</p>
+        <h1>{t.blog.title}</h1>
+        <p>{t.blog.description}</p>
+        <div class="hero-actions">
+          <a class="button button--dark" href={getBlogArchiveHref(lang)}>Archive</a>
+          <a class="button" href={getBlogSeriesIndexHref(lang)}>Series</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="post-grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+  </main>
+</Layout>
